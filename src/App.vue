@@ -1,11 +1,12 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
+// Variáveis reativas
 const num1 = ref(0);
 const num2 = ref(0);
 const operacao = ref('soma');
-const resultado = ref(0);
 
+// Propriedade computada para o símbolo da operação
 const simboloOperacao = computed(() => {
   switch(operacao.value) {
     case 'soma': return '+';
@@ -16,47 +17,50 @@ const simboloOperacao = computed(() => {
   }
 });
 
-const calcular = () => {
+// Propriedade computada para o cálculo automático
+const resultado = computed(() => {
   const a = num1.value;
   const b = num2.value;
   
+  // Verifica se os valores são números válidos
   if (typeof a !== 'number' || typeof b !== 'number') {
-    resultado.value = 'Entrada inválida';
-    return;
+    return 'Entrada inválida';
   }
   
+  // Executa a operação selecionada
   switch(operacao.value) {
-    case 'soma':
-      resultado.value = a + b;
-      break;
-    case 'subtracao':
-      resultado.value = a - b;
-      break;
-    case 'multiplicacao':
-      resultado.value = a * b;
-      break;
-    case 'divisao':
-      resultado.value = b !== 0 ? a / b : 'Erro: divisão por zero';
-      break;
-    default:
-      resultado.value = 0;
+    case 'soma': return a + b;
+    case 'subtracao': return a - b;
+    case 'multiplicacao': return a * b;
+    case 'divisao': return b !== 0 ? a / b : 'Erro: divisão por zero';
+    default: return 0;
   }
-};
+});
 </script>
 
 <template>
   <div class="container">
     <header class="p-5 mb-4 mt-4 bg-light rounded-3">
-      <h1>Calculadora Aritmética</h1>
-      <p>Faça seus cálculos de adição, subtração, multiplicação e divisão!</p>
+      <h1>Calculadora Aritmética Automática</h1>
+      <p>O resultado é calculado instantaneamente!</p>
     </header>
-    <form @submit.prevent="calcular" class="mb-3 bg-dark text-light p-3 rounded-3">
+    <div class="mb-3 bg-dark text-light p-3 rounded-3">
       <div class="row">
         <div class="col">
           <div class="d-flex align-items-center justify-content-center gap-2">
-            <input v-model.number="num1" class="form-control rounded-3" type="number" placeholder="Digite seu número">
+            <input 
+              v-model.number="num1" 
+              class="form-control rounded-3" 
+              type="number" 
+              placeholder="Primeiro número"
+            >
             <span class="fs-3">{{ simboloOperacao }}</span>
-            <input v-model.number="num2" class="form-control rounded-3" type="number" placeholder="Digite seu número">
+            <input 
+              v-model.number="num2" 
+              class="form-control rounded-3" 
+              type="number" 
+              placeholder="Segundo número"
+            >
           </div>
           <div class="mt-3 d-flex flex-column align-items-center gap-2">
             <select v-model="operacao" class="form-control w-auto">
@@ -65,14 +69,13 @@ const calcular = () => {
               <option value="multiplicacao">Multiplicar (×)</option>
               <option value="divisao">Dividir (÷)</option>
             </select>
-            <button class="btn btn-primary mt-2" type="submit">Calcular</button>
           </div>
           <div class="mt-3 text-center fs-4">
             Resultado: <span class="fw-bold">{{ resultado }}</span>
           </div>
         </div>
       </div>
-    </form> 
+    </div> 
   </div>
 </template>
 
